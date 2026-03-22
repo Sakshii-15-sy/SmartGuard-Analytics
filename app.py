@@ -10,14 +10,14 @@ import time
 import warnings
 warnings.filterwarnings("ignore")
 
-# ── Page Config ──────────────────────────────────────────
+
 st.set_page_config(
     page_title="SmartGuard Analytics",
     page_icon="🏭",
     layout="wide"
 )
 
-# ── Custom CSS ────────────────────────────────────────────
+
 st.markdown("""
     <style>
     .main { background-color: #0e1117; }
@@ -29,7 +29,7 @@ st.markdown("""
     </style>
 """, unsafe_allow_html=True)
 
-# ── Load & Train Model ────────────────────────────────────
+# Load & Train Model 
 @st.cache_resource
 def load_and_train():
     df = pd.read_csv("ai4i2020.csv")
@@ -63,7 +63,7 @@ def load_and_train():
 
 model, scaler = load_and_train()
 
-# ── Simulate Sensor Readings ──────────────────────────────
+# Sensor Readings 
 def simulate_sensors(stress_level=0.5):
     """Generate realistic sensor readings based on stress level (0=healthy, 1=critical)"""
     np.random.seed(int(time.time()) % 1000)
@@ -82,7 +82,7 @@ def simulate_sensors(stress_level=0.5):
 
     return air_temp, process_temp, rot_speed, torque, tool_wear
 
-# ── Predict Health Score ──────────────────────────────────
+# Predict Health Score 
 def get_health_score(air_temp, process_temp, rot_speed, torque, tool_wear):
     temp_diff = process_temp - air_temp
     torque_speed_ratio = torque / rot_speed
@@ -96,7 +96,7 @@ def get_health_score(air_temp, process_temp, rot_speed, torque, tool_wear):
     health_score = round((1 - failure_prob) * 100, 1)
     return health_score, failure_prob
 
-# ── Status Logic ──────────────────────────────────────────
+
 def get_status(health_score):
     if health_score >= 80:
         return "✅ GOOD", "green", "status-good", [
@@ -126,7 +126,7 @@ def get_status(health_score):
             "Do not resume until full inspection is complete."
         ]
 
-# ── Speedometer Gauge ─────────────────────────────────────
+# Speedometer Gauge 
 def make_gauge(health_score, status_color):
     fig = go.Figure(go.Indicator(
         mode="gauge+number+delta",
@@ -165,7 +165,7 @@ def make_gauge(health_score, status_color):
     )
     return fig
 
-# ── Sensor History Chart ──────────────────────────────────
+# Sensor History Chart 
 def make_trend_chart(history, sensor_name, color):
     fig = go.Figure()
     fig.add_trace(go.Scatter(
@@ -186,7 +186,7 @@ def make_trend_chart(history, sensor_name, color):
     )
     return fig
 
-# ── Session State for History ─────────────────────────────
+
 if "history" not in st.session_state:
     st.session_state.history = {
         "health": [], "air_temp": [], "process_temp": [],
@@ -195,12 +195,12 @@ if "history" not in st.session_state:
 if "running" not in st.session_state:
     st.session_state.running = False
 
-# ── Header ────────────────────────────────────────────────
+
 st.markdown("## 🏭 SmartGuard Analytics")
 st.markdown("##### Real-Time Industrial Machine Health Monitoring")
 st.markdown("---")
 
-# ── Controls ──────────────────────────────────────────────
+
 col_ctrl1, col_ctrl2, col_ctrl3, col_ctrl4 = st.columns([1, 1, 2, 2])
 
 with col_ctrl1:
@@ -228,13 +228,13 @@ if stop:
 
 st.markdown("---")
 
-# ── Main Dashboard ────────────────────────────────────────
+# Main Dashboard
 gauge_col, status_col = st.columns([1, 1])
 sensor_row = st.columns(5)
 trend_row1 = st.columns(3)
 trend_row2 = st.columns(2)
 
-# ── Live Loop ─────────────────────────────────────────────
+
 placeholder = st.empty()
 
 if st.session_state.running:
@@ -260,7 +260,7 @@ if st.session_state.running:
                 st.session_state.history[key].pop(0)
 
         with placeholder.container():
-            # ── Gauge + Status ────────────────────────────
+            
             g_col, s_col = st.columns([1, 1])
 
             with g_col:
@@ -281,7 +281,7 @@ if st.session_state.running:
 
             st.markdown("---")
 
-            # ── Live Sensor Readings ───────────────────────
+            # Live Sensor Readings
             st.markdown("#### 📡 Live Sensor Readings")
             s1, s2, s3, s4, s5 = st.columns(5)
 
@@ -295,7 +295,7 @@ if st.session_state.running:
 
             st.markdown("---")
 
-            # ── Trend Charts ───────────────────────────────
+            #Trend Charts
             st.markdown("#### 📈 Sensor Trends (Last 30 Readings)")
             t1, t2, t3 = st.columns(3)
             t4, t5, _ = st.columns(3)
@@ -326,6 +326,6 @@ if st.session_state.running:
 else:
     st.info("👆 Press **▶️ Start Monitor** to begin real-time monitoring. Use the condition slider to simulate different machine states.")
 
-# ── Footer ────────────────────────────────────────────────
+
 st.markdown("---")
 st.caption("SmartGuard Analytics | XGBoost Model | UCI AI4I Dataset | Real-Time Simulation")
